@@ -312,7 +312,7 @@ def _load_pattern(topo_raw: dict, config_dir: str) -> UnitPattern:
     with open(patterns_path) as f:
         patterns_data = yaml.safe_load(f)
 
-    pattern_name = topo_raw.get('pattern', "unit_RDQK_D")
+    pattern_name = topo_raw['pattern']
     if pattern_name not in patterns_data:
         raise ValueError(f"Pattern '{pattern_name}' not found in {patterns_path}")
 
@@ -528,15 +528,19 @@ def _parse_visualization_config(vis_raw: dict) -> VisualizationConfig:
 
 # ── Public entry points ───────────────────────────────────────────────────────
 
-def _parse_full_raw(raw: dict, config_dir: str) -> 'ExperimentConfig':
-    """Parse a fully-merged raw dict into an ExperimentConfig."""
+def parse_config(raw: dict, config_dir: str = ".") -> 'ExperimentConfig':
+    """Parse a fully-merged raw dict into an ExperimentConfig.
+
+    ``config_dir`` locates the pattern library (``<config_dir>/../library``) when the config names a
+    ``tessellation.pattern``. The closed pipeline names none.
+    """
     topo_raw = raw.get("tessellation", {})
     mapping_raw = raw.get("mapping", {})
     mat_raw = raw.get("material", {})
     bc_raw = raw.get("boundary_conditions", {})
     loads_raw = raw.get("loads", [])
 
-    pattern_obj = _load_pattern(topo_raw, config_dir)
+    pattern_obj = _load_pattern(topo_raw, config_dir) if 'pattern' in topo_raw else None
     mapping_cfg = _parse_mapping_config(mapping_raw)
     validity_cfg = _parse_validity_config(raw.get("optimization_weights", {}))
     physics_cfg = _parse_physics_config(raw.get("physics", {}), mapping_cfg.domain_restriction,
@@ -574,4 +578,4 @@ def load_and_parse_config(yaml_path: str) -> ExperimentConfig:
     """Read a single YAML experiment file and return an immutable ExperimentConfig."""
     with open(yaml_path) as f:
         raw = yaml.safe_load(f)
-    return _parse_full_raw(raw, os.path.dirname(yaml_path))
+    return parse_config(raw, os.path.dirname(yaml_path))

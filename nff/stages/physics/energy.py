@@ -42,7 +42,8 @@ def ligament_strains_linearized(DOFs1: jnp.ndarray, DOFs2: jnp.ndarray, referenc
 
     norm_sq = jnp.linalg.norm(reference_vector, axis=-1) ** 2
     axial_strain = vdot(deformation, reference_vector) / norm_sq
-    shear_strain = jnp.cross(reference_vector, deformation, axis=-1) / norm_sq
+    shear_strain = (reference_vector[..., 0] * deformation[..., 1]
+                    - reference_vector[..., 1] * deformation[..., 0]) / norm_sq
 
     return axial_strain, shear_strain, dRot
 
