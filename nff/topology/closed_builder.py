@@ -296,10 +296,9 @@ def _build_hinges(vertices: Float[np.ndarray, "V 2"], faces: list,
                 vertex1, vertex2 = v1, v2
                 vertex_adjacent1, vertex_adjacent2 = adj1, adj2
 
-                cross = np.cross(
-                    vertices[vertex1] - vertices[vertex_adjacent1],
-                    vertices[vertex2] - vertices[vertex_adjacent2],
-                )
+                e1 = vertices[vertex1] - vertices[vertex_adjacent1]
+                e2 = vertices[vertex2] - vertices[vertex_adjacent2]
+                cross = e1[0] * e2[1] - e1[1] * e2[0]
                 if cross < 0:               # enforce CCW, as in builder.py
                     face1, face2 = face2, face1
                     vertex1, vertex2 = vertex2, vertex1

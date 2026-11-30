@@ -92,7 +92,7 @@ def forward_pipeline(
     # ── Stage 2: Static Physics Solver ──
     # Forward: valid_state → solution (equilibrium displacements, strain energy)
     # Backward: VJP flows automatically through the physics minimizer
-    solution, geometry, reactions = _execute_stage2_physics(
+    solution, geometry, reactions = deploy_sheet(
         valid_state, physics_cfg, load_specs, bond_energy_fn=bond_energy_fn,
         hinge_geometry=hinge_geometry
     )
@@ -159,8 +159,12 @@ def _execute_stage1_validity(mapped_state, target_cfg, validity_cfg):
     return valid_state
 
 
-def _execute_stage2_physics(valid_state, physics_cfg, load_specs, bond_energy_fn=None,
-                            hinge_geometry=None):
+def deploy_sheet(valid_state, physics_cfg, load_specs, bond_energy_fn=None, hinge_geometry=None):
+    """Stage 2 alone: deploy a flat sheet by static equilibrium.
+
+    Returns ``(solution, reference_geometry, reactions)``. ``reactions`` is ``None`` under force
+    control. ``bond_energy_fn=None`` integrates the linear-spring hinge.
+    """
     if not getattr(physics_cfg, 'use_stage2', True):
         n_faces = valid_state.face_centroids.shape[0]
         zero_fields = jnp.zeros((1, n_faces, 3), dtype=float)
